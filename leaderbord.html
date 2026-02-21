@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Leaderboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@13.0.0"></script>
+</head>
+<body style="font-family:Arial;text-align:center;margin-top:50px;">
+
+<h2>🏆 Leaderboard</h2>
+<div id="list"></div>
+<br>
+<button onclick="back()">Back</button>
+
+<script>
+const DATABASE_ID = "YOUR_DATABASE_ID";
+const COLLECTION_ID = "YOUR_COLLECTION_ID";
+
+const client = new Appwrite.Client()
+  .setEndpoint('https://cloud.appwrite.io/v1')
+  .setProject('69992dbe0034146002f1');
+
+const databases = new Appwrite.Databases(client);
+
+async function loadLeaderboard(){
+  const res = await databases.listDocuments(DATABASE_ID, COLLECTION_ID);
+
+  let sorted = res.documents.sort((a,b)=>b.winCount-a.winCount);
+
+  let html = "";
+  sorted.forEach((user,index)=>{
+    html += `<p>${index+1}. ${user.bkashNumber} - ${user.winCount} wins</p>`;
+  });
+
+  document.getElementById("list").innerHTML = html;
+}
+
+function back(){
+  window.location.href = "home.html";
+}
+
+loadLeaderboard();
+</script>
+
+</body>
+</html>

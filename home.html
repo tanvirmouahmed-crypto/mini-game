@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MiniGame</title>
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@13.0.0"></script>
+</head>
+<body style="font-family:Arial;text-align:center;margin-top:100px;">
+
+<h2>MiniGame 🎮</h2>
+
+<p id="userInfo"></p>
+<p>Wins: <span id="wins">0</span></p>
+
+<button onclick="winGame()">WIN +1</button>
+<br><br>
+<button onclick="goLeaderboard()">Leaderboard</button>
+<br><br>
+<button onclick="logout()">Logout</button>
+
+<script>
+const DATABASE_ID = "YOUR_DATABASE_ID";
+const COLLECTION_ID = "YOUR_COLLECTION_ID";
+
+const client = new Appwrite.Client()
+  .setEndpoint('https://cloud.appwrite.io/v1')
+  .setProject('69992dbe0034146002f1');
+
+const databases = new Appwrite.Databases(client);
+
+const docId = localStorage.getItem("docId");
+const number = localStorage.getItem("number");
+
+if(!docId){
+  window.location.href = "index.html";
+}
+
+document.getElementById("userInfo").innerText = "Your Number: " + number;
+
+async function loadData(){
+  const doc = await databases.getDocument(DATABASE_ID, COLLECTION_ID, docId);
+  document.getElementById("wins").innerText = doc.winCount;
+}
+
+async function winGame(){
+  const doc = await databases.getDocument(DATABASE_ID, COLLECTION_ID, docId);
+  const newWin = doc.winCount + 1;
+
+  await databases.updateDocument(DATABASE_ID, COLLECTION_ID, docId, {
+    winCount: newWin
+  });
+
+  document.getElementById("wins").innerText = newWin;
+}
+
+function goLeaderboard(){
+  window.location.href = "leaderboard.html";
+}
+
+function logout(){
+  localStorage.clear();
+  window.location.href = "index.html";
+}
+
+loadData();
+</script>
+
+</body>
+</html>
